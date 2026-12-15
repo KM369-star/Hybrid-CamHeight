@@ -96,4 +96,4 @@ If you find Hybrid CamHeight useful and would like to support its continued deve
 
 Donations are entirely voluntary and are not required to download, use, modify, or redistribute this project.
 
-![Binance Pay Donation QR Code](docs/images/binance-pay-donation.png)
+![Binance Pay Donation QR Code](docs/images/donation.png)
