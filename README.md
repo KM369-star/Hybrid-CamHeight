@@ -9,8 +9,6 @@ This repository contains the SourcePawn source in both available language builds
 - Spanish source: `scripting/hybrid_camheight_camera_systems_unified_es.sp` (`1.0-es`)
 - English source: `scripting/hybrid_camheight_camera_systems_unified_en.sp` (`1.0-en`)
 
-The English source's plugin metadata currently retains a Spanish display name in `Plugin myinfo.name`. This does not change the source language of its command messages, but should be considered before producing a polished English binary.
-
 ## Main features
 
 - Three camera modes: native first person (CamType 0), bone-follow shoulder camera (CamType 1), and direct `point_viewcontrol` camera (CamType 2).
