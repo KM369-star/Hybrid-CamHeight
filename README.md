@@ -89,3 +89,11 @@ You may create a modified version or fork, give it a different name, and distrib
 The software is provided "AS IS", without warranties or guarantees, and the license disclaims liability as stated in `LICENSE`. This license applies to the original Hybrid CamHeight project files in this repository; separately licensed third-party software, extensions, include files, game assets, and other external components remain subject to their respective terms.
 
 SPDX identifier: `0BSD`.
+
+## Support the Project
+
+If you find Hybrid CamHeight useful and would like to support its continued development, you can optionally make a donation through Binance Pay.
+
+Donations are entirely voluntary and are not required to download, use, modify, or redistribute this project.
+
+![Binance Pay Donation QR Code](docs/images/binance-pay-donation.png)
