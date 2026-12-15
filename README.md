@@ -4,6 +4,11 @@ Advanced camera customization and related visual/gameplay integrations for **Lef
 
 Hybrid CamHeight is a SourceMod plugin that combines camera positioning, multiple camera modes, viewmodel customization, interaction adjustments, selected visual-effect controls, and compatibility-aware supporting systems.
 
+## Project Links
+
+- **YouTube video:** [Watch the Hybrid CamHeight presentation](https://youtu.be/gIWyexC3MWY)
+- **AlliedModders thread:** [View the plugin discussion and download information](https://forums.alliedmods.net/showthread.php?p=2847619#post2847619)
+
 This repository contains the SourcePawn source in both available language builds:
 
 - Spanish source: `scripting/hybrid_camheight_camera_systems_unified_es.sp` (`1.0-es`)
