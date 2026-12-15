@@ -134,7 +134,7 @@ bool g_bFPA_Left4DHooksAvailable = false;
 
 public Plugin myinfo =
 {
-    name = "Hybrid CamHeight y Sistemas de Cámara Unificados",
+    name = "Hybrid CamHeight & Unified Camera Systems",
     author = "KM",
     description = "An advanced first-person camera customization system for Left 4 Dead 2. It allows for the adjustment of camera height, position, and orientation, enables customization of weapon views, and adapts the perspective to the game’s animations, actions, and specific situations. It includes enhancements to maintain a consistent visual experience during shooting, interactions, and combat, along with controls to customize various visual effects and the camera perspectives for both survivors and infected.",
     version = "1.0-en",
