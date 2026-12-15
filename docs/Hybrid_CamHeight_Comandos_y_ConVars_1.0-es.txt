@@ -3,7 +3,7 @@ HYBRID CAMHEIGHT & UNIFIED CAMERA SYSTEMS
 CATALOGO DE COMANDOS, ALIAS Y CONVARS
 Version de documentacion: 1.0-es
 Juego: Left 4 Dead 2
-Fuente: hybrid_camheight_camera_systems_unified_es(1).sp
+Fuente: hybrid_camheight_camera_systems_unified_es.sp
 ================================================================================
 
 INDICE
