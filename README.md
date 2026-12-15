@@ -94,6 +94,6 @@ SPDX identifier: `0BSD`.
 
 If you find Hybrid CamHeight useful and would like to support me, you can optionally make a donation through Binance Pay.
 
-Donations are entirely voluntary and are not required to download, use, modify, or redistribute this project.
+Donations are entirely voluntary and are not required to download, use, modify, or redistribute this project. Thank you :^)
 
 ![Binance Pay Donation QR Code](docs/images/donation.png)
