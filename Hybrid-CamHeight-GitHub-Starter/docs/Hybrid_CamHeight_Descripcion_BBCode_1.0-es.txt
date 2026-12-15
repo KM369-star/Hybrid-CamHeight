@@ -1,0 +1,460 @@
+[size=5][b]Hybrid CamHeight & Unified Camera Systems[/b][/size]
+[size=3][i]Personalización avanzada de cámaras para Left 4 Dead 2[/i][/size]
+
+[b]Hybrid CamHeight & Unified Camera Systems[/b] es un plugin integrado para SourceMod que amplía y personaliza la experiencia de cámara en primera persona de Left 4 Dead 2.
+
+En lugar de limitarse a modificar la altura de la cámara, el plugin combina múltiples sistemas de cámara, ajustes de posicionamiento, correcciones visuales y herramientas de personalización diseñadas para ofrecer una experiencia más consistente al cambiar de perspectiva, interactuar con el entorno, utilizar armas y atravesar diferentes situaciones del juego.
+
+El sistema incorpora controles independientes para la cámara, personalización de modelos de armas en primera persona, seguimiento de huesos, ajustes de interacción, administración de efectos visuales, compensaciones balísticas y herramientas para guardar y restaurar configuraciones.
+
+[size=5][b]Características principales[/b][/size]
+
+[size=4][b]1. Tres modos de cámara[/b][/size]
+
+[b]Comando principal:[/b] [tt]!camtype <0|1|2>[/tt]
+
+El plugin proporciona tres configuraciones diferentes de cámara:
+
+[list]
+[*][b]CamType 0 – Primera persona nativa:[/b] utiliza la cámara estándar del juego, con controles adicionales para modificar la altura visual y las transformaciones de la cámara.
+[*][b]CamType 1 – Cámara con seguimiento de huesos:[/b] utiliza la cámara de tercera persona tipo hombro y permite que el punto de vista siga un hueso específico del modelo del personaje.
+[*][b]CamType 2 – Cámara directa:[/b] utiliza un sistema [tt]point_viewcontrol[/tt] para ofrecer un posicionamiento y una orientación más independientes.
+[/list]
+
+[b]Comandos adicionales:[/b]
+
+[list]
+[*][tt]!cambone auto|<índice>[/tt]: selecciona automáticamente o manualmente el hueso que seguirá CamType 1.
+[*][tt]!cambone_name <nombre|auto|off>[/tt]: permite fijar un hueso utilizando su nombre exacto.
+[*][tt]!cambones[/tt]: muestra los índices y nombres de los huesos disponibles en el modelo actual.
+[*][tt]!camtype0transform <X> <Y> <Z> <yaw> <pitch>[/tt]: modifica la transformación visual de CamType 0.
+[*][tt]!camtype1transform <X> <Y> <Z> <yaw> <pitch>[/tt]: modifica la transformación visual de CamType 1.
+[*][tt]!camtype2transform <X> <Y> <Z> <yaw> <pitch>[/tt]: modifica la transformación visual de CamType 2.
+[/list]
+
+Cada modo dispone de su propio comando de restauración automática mediante [tt]!camtype0transform_auto[/tt], [tt]!camtype1transform_auto[/tt] y [tt]!camtype2transform_auto[/tt].
+
+CamType 2 también incorpora controles adicionales:
+
+[list]
+[*][tt]!camtype2height <Y/adelante> [viewRight][/tt]: modifica el desplazamiento longitudinal y el ajuste lateral de la cámara.
+[*][tt]!camtype2offset <forward> <right> <worldZ>[/tt]: proporciona un ajuste XYZ experimental para determinados modelos, especialmente el Tank de L4D2.
+[/list]
+
+Las transformaciones de cada modo son independientes y no deberían modificar innecesariamente las configuraciones de las otras cámaras.
+
+[size=4][b]2. Sistema CamHeight[/b][/size]
+
+[b]Comandos principales:[/b] [tt]!camheight <valor>[/tt] y [tt]!camheight_off[/tt]
+
+Modifica la altura visual de la cámara mediante un desplazamiento vertical.
+
+[b]Rango admitido:[/b] -1000 a +1000 unidades Hammer (HU).
+
+Los valores positivos elevan el punto de vista, mientras que los valores negativos lo bajan.
+
+El sistema modifica la posición de la cámara durante el renderizado, sin desplazar el origen real de la entidad del jugador ni modificar directamente su cuerpo de colisión.
+
+También incorpora mecanismos de compensación para reducir las diferencias entre la perspectiva visual y determinados elementos del juego.
+
+Para administrar el comportamiento de CamHeight durante determinadas escenas de tercera persona se incluye:
+
+[list]
+[*][tt]!camheightscene 0|1[/tt]: desactiva o activa la pausa automática de CamHeight durante escenas de tercera persona.
+[/list]
+
+[b][color=red]Importante:[/color][/b] el ajuste principal [tt]!camheight[/tt] se aplica exclusivamente a CamType 0. CamType 1 y CamType 2 utilizan sus propios sistemas de posicionamiento.
+
+[size=4][b]3. Administración de escenas y transiciones de cámara[/b][/size]
+
+[b]Comandos principales:[/b] [tt]!scenes[/tt], [tt]!scenes_custom[/tt] y [tt]!scenes_reload[/tt]
+
+El plugin incorpora un sistema automatizado de administración del ciclo de vida de la cámara y de las escenas.
+
+Reconoce diferentes situaciones en las que Left 4 Dead 2 toma temporalmente el control de la perspectiva del jugador, entre ellas:
+
+[list]
+[*]Reanimaciones e incapacitación.
+[*]Curación y uso del desfibrilador.
+[*]Agarrones y ataques de los infectados especiales.
+[*]Monturas de Jockey y agarres de Smoker.
+[*]Ataques de Charger.
+[*]Situaciones relacionadas con el Tank.
+[*]Cinemáticas de finales de campaña y rescates.
+[/list]
+
+Las preferencias de cámara pueden conservarse y restaurarse cuando estas situaciones terminan.
+
+Los comandos disponibles permiten administrar estas transiciones:
+
+[list]
+[*][tt]!scenes 0|1|2[/tt]: establece el modo de cámara utilizado durante las escenas de tercera persona. 0 corresponde a la cámara nativa, 1 a la cámara Bone y 2 a point_viewcontrol.
+[*][tt]!scenes_custom 0|1[/tt]: activa o desactiva el perfil personalizado de comportamiento por evento.
+[*][tt]!scenes_reload[/tt]: vuelve a cargar la configuración de escenas desde [tt]configs/hybrid_firstperson_scenes.cfg[/tt].
+[*][tt]!scenes_abort[/tt]: suspende de forma segura la automatización de escenas durante el evento actual.
+[/list]
+
+El objetivo es reducir las transiciones incorrectas, los conflictos entre cámaras y la pérdida de las preferencias del jugador durante situaciones especiales.
+
+[size=4][b]4. Alineación de armas y sistemas balísticos[/b][/size]
+
+[b]Comandos relacionados:[/b] [tt]!fxbone 0|1[/tt] y [tt]!fxboneoffset <Z>[/tt]
+
+CamHeight incorpora un subsistema de compensación balística cuyo objetivo es mantener alineados los orígenes de disparo de las armas con el punto de vista modificado.
+
+Incluye correcciones para:
+
+[list]
+[*]Posiciones de disparo de las armas.
+[*]Orígenes visuales de proyectiles.
+[*]Determinados efectos de disparo del cliente.
+[*]Alineación de los orígenes reales y visuales en CamType 1.
+[*]Determinados proyectiles y objetos arrojadizos.
+[/list]
+
+El sistema FX Bone permite controlar una compensación adicional para el origen de disparo:
+
+[list]
+[*][tt]!fxbone 0|1[/tt]: desactiva o activa la corrección FX Bone.
+[*][tt]!fxboneoffset <Z>[/tt]: aplica un desplazamiento vertical adicional al origen real y visual de disparo. El rango admitido es de -16 a +16 HU.
+[/list]
+
+Esta compensación se aplica cuando CamType 1 está activo y FX Bone está habilitado.
+
+La compensación balística no pretende modificar el daño, la dispersión, el retroceso, la semilla de disparo ni los ángulos de apuntado.
+
+[b]Sistema de objetos arrojadizos:[/b] las correcciones de posicionamiento se gestionan mediante módulos internos y sus hooks validados. No requieren un comando de activación independiente para cada tipo de proyectil.
+
+[size=4][b]5. Sistema de interacción[/b][/size]
+
+[b]Comandos principales:[/b] [tt]!camheight_interaction_fix[/tt], [tt]!camheight_interaction_cone[/tt] y [tt]!camheight_interaction_radius[/tt]
+
+El subsistema de interacción modifica el proceso de selección de objetivos utilizado por el juego cuando CamHeight está activo.
+
+Incluye:
+
+[list]
+[*]Un cono de interacción configurable.
+[*]Radio del cono ajustable.
+[*]Distancia de interacción personalizada.
+[*]Conservación de la distancia de interacción nativa.
+[*]Visualización opcional del cono para depuración.
+[*]Validación de objetivos y comprobaciones de visibilidad.
+[/list]
+
+Los principales controles son:
+
+[list]
+[*][tt]!camheight_interaction_fix 0|1[/tt]: activa o desactiva el sistema de corrección, siempre que no sea una dependencia necesaria de una cámara activa.
+[*][tt]!camheight_interaction_cone 0|1[/tt]: selecciona entre el cono artificial desplazado a la altura de los ojos y el sistema nativo de selección.
+[*][tt]!camheight_interaction_radius <0-150>[/tt]: modifica el radio de la base del cono. El valor predeterminado es 60 HU.
+[*][tt]!camheight_interaction_distance <0-4096>[/tt]: establece una distancia artificial de interacción. El valor 0 conserva la distancia nativa del juego.
+[*][tt]!camheight_interaction_visualize 0|1[/tt]: activa o desactiva la visualización del cono.
+[*][tt]!camheight_interaction_reset[/tt]: restaura los parámetros predeterminados del sistema de interacción.
+[/list]
+
+El objetivo es reducir las diferencias entre la posición visual de la cámara y el punto utilizado para seleccionar objetos mediante la tecla de interacción.
+
+[size=4][b]6. Personalización del ViewModel[/b][/size]
+
+[b]Comandos principales:[/b] [tt]!transformviewmodel[/tt], [tt]!moveviewmodel_offset[/tt] y [tt]!rotateviewmodel[/tt]
+
+Permite personalizar la apariencia y la posición de las armas en primera persona de manera independiente a la cámara.
+
+Incluye:
+
+[list]
+[*]Ajuste de la posición del ViewModel.
+[*]Ajuste de rotación.
+[*]Transformaciones combinadas de posición y rotación.
+[*]Restauración automática de los valores.
+[*]Compensación automática cuando CamHeight está activo.
+[/list]
+
+Los comandos principales son:
+
+[list]
+[*][tt]!moveviewmodel_offset <X> <Y> <Z>[/tt]: modifica la posición del arma en primera persona.
+[*][tt]!rotateviewmodel <yaw> <pitch>[/tt]: modifica su orientación.
+[*][tt]!transformviewmodel <X> <Y> <Z> <yaw> <pitch>[/tt]: combina los ajustes de posición y rotación.
+[*][tt]!transformviewmodel_auto[/tt]: elimina las transformaciones manuales y restaura la adaptación automática.
+[/list]
+
+Los cambios del ViewModel son independientes de las transformaciones de cámara.
+
+[size=4][b]7. Efectos visuales y personalización de primera persona[/b][/size]
+
+[b]Comandos principales:[/b] [tt]!hidelocalbody[/tt], [tt]!hidearms[/tt], [tt]!hidewps[/tt] y los controles individuales de HideFP.
+
+El subsistema integrado HideFP proporciona controles individuales para diferentes elementos visuales de la perspectiva en primera persona.
+
+Los comandos principales se organizan de la siguiente manera:
+
+[b]Visibilidad del cuerpo, brazos y armas:[/b]
+
+[list]
+[*][tt]!hidelocalbody 0|1[/tt]: oculta o muestra el modelo del superviviente únicamente en la vista local del anfitrión.
+[*][tt]!hideglobalbody 0|1[/tt]: oculta o muestra el modelo del superviviente mediante el sistema de renderizado selectivo.
+[*][tt]!ghost 0|1[/tt]: aplica una ocultación global más agresiva del jugador, las armas y el equipamiento.
+[*][tt]!hidearms 0|1[/tt]: oculta o muestra los brazos en primera persona.
+[*][tt]!hidewps 0|1[/tt]: oculta o muestra el modelo del arma en primera persona.
+[*][tt]!hidehudwps 0|1[/tt]: oculta o muestra únicamente el panel visual de selección de armas, sin intervenir en la mira ni en los controles del inventario.
+[/list]
+
+[b]Control de efectos visuales:[/b]
+
+[list]
+[*][tt]!hideflash 0|1[/tt]: oculta o muestra los destellos de disparo en primera persona.
+[*][tt]!hidemuzzlelight 0|1[/tt]: controla las luces asociadas a determinados eventos de disparo.
+[*][tt]!hidemltv 0|1[/tt]: oculta o muestra la mecha de Molotov en primera persona.
+[*][tt]!hidepipefuse 0|1[/tt]: oculta o muestra la mecha de Pipe Bomb.
+[*][tt]!hidemeleeswing 0|1[/tt]: suprime o restaura el efecto visual del movimiento de ataques cuerpo a cuerpo.
+[*][tt]!hidecasings 0|1[/tt]: oculta o muestra los eventos de expulsión de casquillos en el ViewModel.
+[*][tt]!hidefpbullettrail 0|1[/tt]: oculta o muestra los trazadores de balas en primera persona.
+[*][tt]!hidelaserpoint 0|1[/tt]: oculta o muestra el punto de la mira láser en primera persona.
+[/list]
+
+Algunos de estos controles están restringidos al renderizador local del anfitrión, mientras que los controles de trazadores y láser también disponen de mecanismos para actuar sobre otros clientes.
+
+El sistema también incorpora correcciones independientes para el posicionamiento de partículas, seguimiento de láser, efectos asociados a los ataques cuerpo a cuerpo y determinados eventos de casquillos.
+
+[b][color=red]Importante:[/color][/b] ocultar un elemento visual no significa necesariamente desactivar su funcionalidad en el juego. Por ejemplo, ocultar el efecto de un ataque cuerpo a cuerpo no desactiva el daño ni el registro de impactos.
+
+[size=4][b]8. Personalización de la linterna[/b][/size]
+
+[b]Comandos principales:[/b] [tt]!flashlighttrim[/tt], [tt]!flashlightbone[/tt] y [tt]!camtype0flashlighttransform[/tt].
+
+El plugin incorpora controles para ajustar la posición y orientación de la linterna en primera persona.
+
+Incluye:
+
+[list]
+[*]Ajuste vertical manual.
+[*]Compensación basada en huesos.
+[*]Restauración automática.
+[*]Transformaciones independientes según el modo de cámara.
+[/list]
+
+Los comandos disponibles incluyen:
+
+[list]
+[*][tt]!flashlighttrim <HU>[/tt]: añade un desplazamiento vertical manual a la linterna.
+[*][tt]!flashlightbone <HU>[/tt]: modifica manualmente el componente de compensación asociado al hueso en CamType 1.
+[*][tt]!flashlighttrim_auto[/tt]: restaura la compensación automática.
+[*][tt]!flashlighttrim_off[/tt]: desactiva los ajustes manuales adicionales.
+[*][tt]!camtype0flashlighttransform <X> <Y> <Z> <yaw> <pitch>[/tt]: modifica la transformación de la linterna en CamType 0.
+[*][tt]!camtype1flashlighttransform <X> <Y> <Z> <yaw> <pitch>[/tt]: modifica la transformación de la linterna en CamType 1.
+[/list]
+
+Cada modo dispone de su propio comando de restauración automática.
+
+[size=4][b]9. Sistemas administrativos y aparición de entidades[/b][/size]
+
+El plugin incorpora correcciones para determinadas operaciones de Admin System y ZSpawn.
+
+Estas compensaciones buscan reducir las diferencias entre la posición visual de apuntado y la posición utilizada por determinadas operaciones administrativas de aparición, selección y colocación.
+
+También incorpora correcciones en rutas específicas de aparición de entidades y selección de objetivos.
+
+Estos módulos funcionan mediante hooks y validaciones internas, por lo que no requieren activar manualmente cada corrección durante el uso habitual.
+
+[size=4][b]10. Sistema de perfiles y configuración persistente[/b][/size]
+
+[b]Comando principal:[/b] [tt]!load <nombre>[/tt]
+
+Una de las funciones importantes del plugin es su sistema de perfiles de configuración.
+
+Permite almacenar diferentes configuraciones y cargarlas sin tener que introducir manualmente todos los comandos cada vez.
+
+El comando [tt]!load <nombre>[/tt] carga un perfil desde:
+
+[code]addons/sourcemod/configs/hybrid_camheight/profiles/[/code]
+
+Los perfiles pueden utilizar las extensiones [tt].cfg[/tt] o [tt].txt[/tt].
+
+El sistema permite:
+
+[list]
+[*]Guardar configuraciones de cámara.
+[*]Cargar diferentes combinaciones de CamHeight y CamType.
+[*]Aplicar ajustes de ViewModel.
+[*]Configurar parámetros de interacción.
+[*]Controlar opciones de HideFP y otros módulos.
+[*]Incluir configuraciones personalizadas para escenas y eventos mediante un bloque KeyValues [tt]HybridFirstPersonScenes[/tt].
+[/list]
+
+El plugin también genera una plantilla de referencia:
+
+[code]hybrid_command_template.cfg[/code]
+
+Esta plantilla contiene los comandos registrados y ejemplos de configuración que pueden utilizarse para crear perfiles personalizados.
+
+[b]Funcionamiento importante de !load:[/b]
+
+[list]
+[*]Solo puede ejecutarlo el anfitrión de un servidor local.
+[*]El nombre del perfil se introduce sin extensión ni ruta.
+[*]El contenido se valida antes de aplicar los cambios.
+[*]Solo se aceptan los comandos y argumentos permitidos por el validador del plugin.
+[*]El propio comando [tt]!load[/tt] no puede utilizarse dentro de otro perfil.
+[*]Los módulos que no aparecen en el perfil conservan su estado actual.
+[*]La aplicación de los ajustes se realiza mediante una cola interna para evitar conflictos entre módulos.
+[/list]
+
+El sistema de persistencia también conserva una instantánea de la configuración durante los cambios de mapa, dentro del ciclo de vida activo del plugin.
+
+[size=5][b]Limitaciones importantes y compatibilidad[/b][/size]
+
+Hybrid CamHeight es una integración avanzada que depende de funciones específicas del motor de Left 4 Dead 2, firmas del lado del cliente y comportamientos particulares del sistema de cámaras.
+
+No todas las funciones están disponibles en todas las configuraciones de servidor.
+
+[size=4][b]1. Compatibilidad con el juego y los archivos binarios del cliente[/b][/size]
+
+El plugin está diseñado específicamente para [b]Left 4 Dead 2[/b].
+
+Su subsistema de cámara y renderizado del lado del cliente valida el archivo local [tt]bin/client.dll[/tt] mediante un perfil específico de ejecutable Windows PE32/x86, que incluye su fecha de compilación, tamaño de imagen y huella SHA-256.
+
+Por esta razón:
+
+[list]
+[*]No todas las versiones del ejecutable de Left 4 Dead 2 son compatibles.
+[*]Las actualizaciones del juego que modifiquen el archivo del cliente pueden invalidar la comprobación de compatibilidad.
+[*]Los archivos del cliente modificados o diferentes del perfil esperado pueden ser rechazados.
+[*]Los hooks del lado del cliente no se activarán cuando las comprobaciones de compatibilidad necesarias fallen.
+[/list]
+
+Aunque existen algunas entradas de gamedata para diferentes plataformas, el subsistema completo de renderizado del cliente no debe considerarse multiplataforma.
+
+La compatibilidad completa con Linux o macOS no está garantizada por esta implementación.
+
+[size=4][b]2. Restricciones para el anfitrión de servidores locales[/b][/size]
+
+Varias funciones requieren acceso al renderizador local del cliente y, por lo tanto, están restringidas al anfitrión de un servidor local ([i]Listen Server[/i]).
+
+Entre ellas se encuentran:
+
+[list]
+[*][tt]!camheight[/tt].
+[*]Transformaciones visuales de los modos CamType.
+[*]Configuración de la cámara con seguimiento de huesos de CamType 1.
+[*]Transformaciones locales del ViewModel.
+[*]Hooks de renderizado locales de HideFP.
+[*]Protección contra movimientos de cámara.
+[*]Transformaciones locales de la linterna.
+[/list]
+
+Un servidor dedicado no dispone del renderizador local del anfitrión. Por consiguiente, no ofrece todas las funcionalidades de cámara y renderizado del plugin.
+
+Los jugadores que se conectan de forma remota tienen acceso a un conjunto de funciones más limitado. Los modos de cámara 0 y 2 controlados desde el servidor y determinados controles visuales o del HUD siguen estando disponibles, pero no pueden utilizar las modificaciones locales del [tt]client.dll[/tt] que corresponden al anfitrión.
+
+En particular, CamType 1 y sus comandos protegidos de cámara del lado del cliente no están disponibles para los jugadores remotos.
+
+[size=4][b]3. Limitaciones de los modos de cámara[/b][/size]
+
+El ajuste principal de altura de CamHeight se aplica exclusivamente a [b]CamType 0[/b].
+
+Cambiar a CamType 1 o CamType 2 no significa que el ajuste de altura del sistema principal se aplique automáticamente a esos modos. Cada uno dispone de controles de posicionamiento independientes.
+
+El comportamiento del seguimiento de huesos también depende del modelo del personaje, del esqueleto disponible y de los datos de animación.
+
+Diferentes personajes pueden necesitar selecciones de huesos distintas o calibraciones manuales.
+
+Algunas funciones avanzadas de cámara para infectados, especialmente el seguimiento experimental de huesos de la cabeza del Tank de L4D2 y del Boomer de L4D1, dependen de funciones adicionales para obtener posiciones de huesos.
+
+Si los recursos nativos necesarios no están disponibles, el sistema puede recurrir a implementaciones alternativas menos avanzadas.
+
+La transformación de la linterna para CamType 2 no está disponible, debido a que la cámara [tt]point_viewcontrol[/tt] no proporciona una linterna local que pueda transformarse mediante este sistema.
+
+[b][color=red]Otra limitación importante de CamType 2:[/color][/b] actualmente, al utilizar [tt]!camtype 2[/tt], el HUD de armas y la mira ([i]crosshair[/i]) desaparecen. Este comportamiento debe tenerse en cuenta al seleccionar esta perspectiva.
+
+[size=4][b]4. Limitaciones del HUD y los controles visuales[/b][/size]
+
+Existen diferencias importantes entre los comandos de control del HUD.
+
+[list]
+[*][tt]!hidehudwps 1[/tt] oculta únicamente el panel visual de selección de armas mediante un hook local. No modifica la mira ni la entrada de selección del inventario.
+[*][tt]!hudwps 0[/tt] tiene un efecto secundario conocido: oculta el HUD de armas y la mira, además de bloquear la selección y el cambio de armas y objetos del inventario.
+[*][tt]!hudwps 1[/tt] restaura el estado normal de esos elementos.
+[/list]
+
+Por lo tanto, no debe confundirse el control visual de HideFP con el control del HUD gestionado por el sistema de cámara.
+
+También debe tenerse presente que CamType 2 presenta actualmente su propia limitación de visibilidad del HUD de armas y la mira.
+
+[size=4][b]5. El sistema de interacción no es universal[/b][/size]
+
+El subsistema de interacción utiliza el sistema nativo de selección de objetivos del juego junto con trazados adicionales, comprobaciones geométricas y selección de candidatos mediante un cono.
+
+No garantiza una interacción perfecta con todas las puertas, botones, objetos físicos o entidades específicas de cada mapa.
+
+La geometría inusual de determinados objetos, las obstrucciones de visibilidad, los límites de colisión asimétricos y los desplazamientos extremos de la cámara pueden provocar selecciones inesperadas.
+
+El sistema está diseñado para mejorar la alineación, no para eliminar las restricciones de interacción ni ignorar la geometría de colisión del juego.
+
+[size=4][b]6. Las correcciones cubren sistemas específicos[/b][/size]
+
+Los módulos de corrección integrados no modifican todas las armas, sistemas de partículas, proyectiles ni operaciones administrativas de Left 4 Dead 2.
+
+Por ejemplo, la corrección de casquillos está dirigida específicamente a determinadas armas, entre ellas SG552, Hunting Rifle, Military Sniper, Scout y AWP.
+
+Algunas correcciones de Admin System y ZSpawn solamente se aplican a comandos y rutas de aparición reconocidos.
+
+No deben interpretarse como compatibilidad universal con cualquier sistema de aparición mediante scripts, entidad u operación administrativa.
+
+Además, determinadas correcciones dependen de la validación correcta de las firmas y de la inicialización de sus hooks. Que el plugin aparezca como cargado no significa que todos sus subsistemas estén funcionando.
+
+[size=4][b]7. Dependencias opcionales y funcionalidad reducida[/b][/size]
+
+El plugin requiere SourceMod y la extensión DHooks, además de las funcionalidades estándar de SDKTools y SDKHooks.
+
+Algunas integraciones adicionales tienen dependencias opcionales:
+
+[list]
+[*][b]Left4DHooks:[/b] proporciona notificaciones mejoradas de determinados eventos relacionados con infectados especiales y el Tank. Cuando no está disponible, siguen existiendo mecanismos alternativos basados en eventos y daño.
+[*][b]Animation's Little Library:[/b] proporciona funciones adicionales para obtener posiciones de huesos, necesarias para determinadas características avanzadas de cámara y seguimiento de huesos.
+[/list]
+
+Sin estos componentes opcionales, algunas funcionalidades avanzadas pueden dejar de estar disponibles o utilizar implementaciones alternativas.
+
+[size=4][b]8. Control de cámara durante escenas gestionadas por el juego[/b][/size]
+
+Left 4 Dead 2 conserva el control de determinadas transiciones cinematográficas, situaciones de rescate, espectador, muerte y cambios forzados a perspectivas externas.
+
+El plugin evita deliberadamente sobrescribir algunas de estas transiciones controladas por el propio juego.
+
+Por este motivo, ciertos cambios manuales de cámara pueden bloquearse o posponerse hasta que finalice el estado original gestionado por el motor.
+
+[size=4][b]9. Persistencia de los perfiles y estado del plugin[/b][/size]
+
+El sistema [tt]!load[/tt] permite guardar y reutilizar configuraciones, pero no debe confundirse con una garantía de persistencia ilimitada entre sesiones completas del servidor.
+
+La persistencia implementada está orientada principalmente a los cambios de mapa dentro del ciclo de vida activo del plugin.
+
+Una nueva inicialización del plugin ejecuta su procedimiento de restauración inicial, por lo que no debe asumirse que todos los ajustes manuales anteriores permanecerán activos después de una recarga completa.
+
+[size=5][b]Inspiraciones[/b][/size]
+
+[list]
+[*]Este proyecto nació por mero capricho para bajar la cámara hasta el nivel de los teletubbies y conseguir que la vista se alineara con el tamaño real de los modelos, modelos los cuales he estado trabajando desde hace bastante tiempo.
+[*]A inicios de este proyecto, mientras experimentaba y buscaba la manera de bajar la vista, accidentalmente descubrí nuevos tipos de cámara, por lo que decidí conservarlos y ahora se llaman !camtype 1 y 2
+[*]Cuando por fin logre modificar la altura de la cámara nativa y alinear la mayoría de elementos, decidí continuar haciéndolo una herramienta más avanzada, por lo que me pregunte, si !camheight logra mover verticalmente la cámara, mientras alinea los brazos en primera persona automáticamente… Por qué no agrego un comando para modificar libremente este elemento? Y luego la misma pregunta se aplicó a !camtype 0, 1 y 2
+[*]Asi mismo, también tome inspiración la herramienta de TOKYOS, más específicamente su Viewmodel DLL. También le quiero dar un agradecimiento por incluso haberme ayudado a inicios del proyecto, orientándome y aclarándome como conseguir ciertos puntos del plugin que en su momento no tenía. Este es el video donde muestra su herramienta: [url]https://www.youtube.com/watch?v=Kp0Y_l4obO4[/url]
+[*]Otra persona a que le estoy muy agradecido, aunque no haya participado en el proyecto, es Tosda, quien al publicar sus videos mostrando su mod de forma casual y sin ninguna pena o tensión por una presentación más compleja, me permitió hacer lo mismo con este plugin (aunque solo tenga 2 videos en total sin contar el video de lanzamiento). En serio muchas gracias Tosda :) [url]https://www.youtube.com/@TosdaPlay[/url]
+[/list]
+
+[size=5][b]Alcance del proyecto[/b][/size]
+
+Hybrid CamHeight está diseñado para jugadores y administradores de servidores que buscan un mayor control sobre la presentación en primera persona y determinados sistemas del juego que dependen de la cámara en Left 4 Dead 2.
+
+No pretende reemplazar el motor de cámaras del juego, eliminar todas sus limitaciones nativas ni garantizar un comportamiento idéntico en todos los modelos de personajes, versiones del ejecutable y situaciones de juego.
+
+El proyecto prioriza la validación de compatibilidad, el control independiente de sus subsistemas y la posibilidad de personalizar diferentes aspectos de la experiencia de juego mediante comandos y perfiles de configuración.
+
+[size=3][b]Documentación adicional[/b][/size]
+
+Esta descripción presenta las funciones principales y los comandos más relevantes. La documentación completa de comandos, parámetros, alias y herramientas de diagnóstico se proporciona en el archivo Hybrid_CamHeight_Comandos_y_ConVars_1.0-es.txt. Asi mismo, se pueden elegir entre la version español (_es.smx) e inglés (_en.smx) del plugin.
+
+Puedes ver una demostracion del plugin en este video:
+
+[url]https://www.youtube.com/watch?v=MLq2PqImvjY[/url]

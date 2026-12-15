@@ -1,0 +1,883 @@
+================================================================================
+HYBRID CAMHEIGHT & UNIFIED CAMERA SYSTEMS
+CATALOGO DE COMANDOS, ALIAS Y CONVARS
+Version de documentacion: 1.0-es
+Juego: Left 4 Dead 2
+Fuente: hybrid_camheight_camera_systems_unified_es(1).sp
+================================================================================
+
+INDICE
+------
+  1. Como ejecutar los comandos
+  2. CamHeight y controles principales de camara
+  3. Modos de camara, huesos y transformaciones
+  4. Escenas y transiciones de camara
+  5. Proteccion contra sacudidas de camara
+  6. ViewModel y armas en primera persona
+  7. Linterna
+  8. Sistema de interaccion
+  9. HideFP: visibilidad y efectos visuales
+ 10. HUD y controles FPA por jugador
+ 11. Casquillos, balistica y correcciones de aparicion
+ 12. Perfiles, carga y persistencia
+ 13. Comandos de restablecimiento
+ 14. Ayuda, integridad y diagnosticos
+ 15. ConVars configurables
+ 16. ConVars internas y de estado
+ 17. Consideraciones de compatibilidad y uso
+
+
+1. COMO EJECUTAR LOS COMANDOS
+-----------------------------
+
+Los comandos registrados por SourceMod pueden ejecutarse desde el chat usando
+el prefijo ! (por ejemplo, !camheight 25) o desde la consola usando el nombre
+completo con el prefijo sm_ (por ejemplo, sm_camheight 25).
+
+Los alias hacen exactamente la misma llamada que el comando principal indicado.
+Cuando un comando no tiene un alias corto, se indica "Sin alias".
+
+En esta documentacion, los valores entre < > son obligatorios y los valores
+entre [ ] son opcionales. Los valores 1 y 0 normalmente significan activar y
+desactivar, respectivamente; cada comando indica su comportamiento concreto.
+
+IMPORTANTE SOBRE LOS PERMISOS:
+- Varias funciones locales de client.dll solo pueden ser ejecutadas por el
+  anfitrion de un servidor local (Listen Server).
+- Los controles globales del servidor pueden ejecutarse desde el anfitrion, la
+  consola del servidor o un administrador con acceso CONFIG, segun el comando.
+- Los comandos dirigidos a otros jugadores y el estado disponible para clientes
+  remotos se identifican en sus respectivas secciones.
+- !camheight_zspawn_reset requiere el nivel de administrador ROOT.
+
+
+2. CAMHEIGHT Y CONTROLES PRINCIPALES DE CAMARA
+----------------------------------------------
+
+!camheight <deltaZ>
+  Alias: !ch
+  Establece el desplazamiento vertical visual de la camara en unidades Hammer
+  (HU). Rango permitido: -1000 a +1000. Los valores positivos elevan la vista y
+  los negativos la bajan. Solo funciona con CamType 0 y desde el anfitrion de
+  Listen Server; no mueve el origen fisico ni la hitbox del jugador.
+
+!camheight_off
+  Alias: !cho
+  Desactiva CamHeight y restaura la altura visual nativa de la camara. Requiere
+  el anfitrion de Listen Server.
+
+!camheightscene <0|1>
+  Alias: !chs
+  Controla la suspension automatica de CamHeight durante escenas de tercera
+  persona. 1 permite la suspension automatica; 0 la desactiva. Sin argumento,
+  muestra el estado actual. Requiere control global del servidor.
+
+
+3. MODOS DE CAMARA, HUESOS Y TRANSFORMACIONES
+---------------------------------------------
+
+!camtype <0|1|2>
+  Alias: !ct
+  Selecciona el modo de camara:
+    0 = primera persona nativa;
+    1 = camara Bone/Shoulder con seguimiento de un hueso;
+    2 = camara directa mediante point_viewcontrol.
+  CamType 1 requiere el anfitrion de Listen Server. Los clientes remotos pueden
+  seleccionar CamType 0 o 2. El cambio puede bloquearse durante ciertas
+  cinematicas o transiciones que pertenecen al motor del juego.
+
+!cambone <index|auto>
+  Alias: !cb
+  Selecciona manualmente el indice del hueso que seguira CamType 1. El valor
+  auto devuelve la seleccion al sistema automatico AutoBone. Solo anfitrion.
+
+!cambone_name <nombre exacto|auto|off>
+  Alias: !cbn
+  Fija el seguimiento a un hueso por su nombre exacto, resolviendolo de nuevo
+  cuando cambia el modelo. auto u off quitan la fijacion por nombre y devuelven
+  el control a AutoBone. El nombre debe coincidir con uno mostrado por
+  !cambones. Solo anfitrion.
+
+!cambones
+  Alias: !cbl
+  Lista los indices y nombres de los huesos del modelo actualmente controlado.
+  El jugador debe estar controlando un superviviente o infectado y el modelo
+  debe estar disponible.
+
+!camtype2height <Y-forward> [viewRight]
+  Alias: !c2h
+  Ajusta la posicion longitudinal (eje Y/forward) de CamType 2 y, opcionalmente,
+  el desplazamiento lateral heredado. Cada valor admite -1000 a +1000 HU.
+  No es el comando principal !camheight; modifica el posicionamiento de la
+  camara directa.
+
+!camtype0transform <X> [Y] [Z] [yaw] [pitch]
+  Alias: !c0t
+  Aplica una transformacion visual independiente a CamType 0.
+
+!camtype1transform <X> [Y] [Z] [yaw] [pitch]
+  Alias: !c1t
+  Aplica una transformacion visual independiente a CamType 1.
+
+!camtype2transform <X> [Y] [Z] [yaw] [pitch]
+  Alias: !c2t
+  Aplica una transformacion visual independiente a CamType 2.
+
+  Para los tres comandos de transformacion:
+  - Se aceptan de 1 a 5 valores.
+  - El orden es X, Y, Z, yaw y pitch.
+  - Los ejes omitidos conservan sus valores anteriores.
+  - X/Y/Z admiten -256 a +256 HU.
+  - yaw/pitch admiten -180 a +180 grados.
+  - Son transformaciones locales de client.dll y requieren el anfitrion.
+
+!camtype0transform_auto
+  Alias: !c0ta
+  Restablece a cero solamente la transformacion manual de CamType 0.
+
+!camtype1transform_auto
+  Alias: !c1ta
+  Restablece a cero solamente la transformacion manual de CamType 1.
+
+!camtype2transform_auto
+  Alias: !c2ta
+  Restablece a cero solamente la transformacion manual de CamType 2. No modifica
+  el ajuste heredado de Tank controlado por !camtype2offset.
+
+!camtype2offset <viewForward> <viewRight> <worldZ>
+  Alias: !c2o
+  Ajuste heredado de tres ejes destinado al modo experimental de Tank de L4D2.
+  Cada valor admite -1000 a +1000 HU. Se suma a la base interna 15/5/0 y no
+  modifica las otras camaras. No debe confundirse con !camtype2transform.
+
+!camtype2status
+  Alias: !c2s
+  Muestra el modo de camara seleccionado y efectivo, el estado de la entidad
+  point_viewcontrol, su propietario, posicion y datos de seguimiento/parentado.
+
+
+4. ESCENAS Y TRANSICIONES DE CAMARA
+-----------------------------------
+
+!scenes <0|1|2>
+  Alias: !scn, !thirdperson_scenes, !tps
+  Selecciona el modo que debe utilizarse durante las escenas de tercera persona:
+    0 = perspectiva nativa de L4D2;
+    1 = mantener/usar CamType 1 (Bone/Shoulder);
+    2 = utilizar temporalmente CamType 2 (point_viewcontrol).
+  CamType 1 en escenas requiere el anfitrion de Listen Server. Si el perfil
+  personalizado esta activo, primero debe desactivarse con !scenes_custom 0.
+
+!scenes_custom <0|1>
+  Alias: !scnc, !scenes_profile, !scp
+  Activa o desactiva el perfil personalizado de camara por evento. Cuando esta
+  activo, la seleccion manual mediante !scenes queda bloqueada para evitar que
+  dos politicas controlen la misma escena.
+
+!scenes_reload
+  Alias: !scnr
+  Vuelve a cargar configs/hybrid_firstperson_scenes.cfg sin reiniciar el plugin.
+  Requiere control global del servidor.
+
+!scenes_abort
+  Alias: !scna
+  Suspende de forma segura la automatizacion de escenas del plugin para el
+  evento actual. No modifica el estado nativo de eventos de L4D2.
+
+!camheight_vomit_screen <0|1>
+  Alias: !cvs
+  Controla la preservacion del efecto de pantalla de vomito durante cambios de
+  vista. 0 deja el comportamiento al motor; 1 conserva/restaura los tiempos
+  m_vomitStart y m_vomitFadeStart. Requiere control del servidor.
+
+
+5. PROTECCION CONTRA SACUDIDAS DE CAMARA
+----------------------------------------
+
+!camshake <0|1>
+  Alias: !csh
+  Activa o desactiva la proteccion visual contra mensajes Shake y ViewPunch
+  generado por dano durante TakeDamage. El valor 1 bloquea esa sacudida visual,
+  pero conserva el dano, los angulos de disparo y el punch/recoil previo.
+  Es una funcion local de client.dll y requiere el anfitrion.
+
+
+6. VIEWMODEL Y ARMAS EN PRIMERA PERSONA
+---------------------------------------
+
+!moveviewmodel_offset <X> <Y> <Z>
+  Alias: !mvo
+  Alias de compatibilidad: !moveviewmodel, !mvm
+  Desplaza el modelo del arma en primera persona sobre los ejes X/Y/Z.
+
+!moveviewmodel_auto
+  Alias: !mvma
+  Elimina solamente el desplazamiento XYZ manual del ViewModel.
+
+!rotateviewmodel <yaw> <pitch>
+  Alias: !rvm
+  Ajusta la orientacion de los brazos/modelo del arma en primera persona.
+
+!rotateviewmodel_auto
+  Alias: !rvma
+  Restaura solamente los angulos manuales del ViewModel.
+
+!transformviewmodel <X> <Y> <Z> <yaw> <pitch>
+  Alias: !tvm
+  Combina posicion y rotacion del ViewModel. Acepta de 1 a 5 valores parciales;
+  los valores no proporcionados conservan su estado anterior.
+
+!transformviewmodel_auto
+  Alias: !tvma
+  Elimina los ajustes manuales de posicion y angulos del ViewModel.
+
+!camheight_viewmodel_reset
+  Alias: !cvr
+  Comando de restablecimiento del ViewModel. Limpia los angulos y el
+  desplazamiento manuales.
+
+Los controles locales del ViewModel que dependen de hooks de client.dll estan
+reservados para el anfitrion de Listen Server.
+
+
+7. LINTERNA
+-----------
+
+!flashlighttrim <deltaZ>
+  Alias: !flt
+  Aplica un desplazamiento vertical manual aditivo a la linterna. Rango:
+  -1000 a +1000 HU. Es independiente y puede utilizarse en CamType 0, 1 y 2.
+  El CamHeight principal afecta solamente a CamType 0; el componente Bone
+  corresponde a CamType 1.
+
+!flashlightbone <deltaZ>
+  Alias: !flb
+  Ajuste manual heredado del componente AutoBone. Rango: -100 a +100 HU.
+  Requiere CamType 1, un hueso seleccionado y un arma de fuego compatible.
+
+!flashlighttrim_off
+  Alias: !flto
+  Desactiva el ajuste manual de linterna y el componente Bone. No desactiva ni
+  modifica el CamHeight principal.
+
+!flashlighttrim_auto
+  Alias: !flta
+  Restaura AutoBone y elimina los desplazamientos manuales adicionales.
+
+!camtype0flashlighttransform <X> [Y] [Z] [yaw] [pitch]
+  Alias: !c0ft
+  Transforma la posicion y direccion de la linterna en CamType 0.
+
+!camtype1flashlighttransform <X> [Y] [Z] [yaw] [pitch]
+  Alias: !c1ft
+  Transforma la posicion y direccion de la linterna en CamType 1.
+
+  Para ambos comandos:
+  - Se aceptan de 1 a 5 valores parciales en orden X, Y, Z, yaw, pitch.
+  - Los ejes omitidos conservan los valores actuales.
+  - X/Y/Z admiten -256 a +256 HU.
+  - yaw/pitch admiten -180 a +180 grados.
+  - Requieren el anfitrion y los hooks locales compatibles.
+
+!camtype0flashlighttransform_auto
+  Alias: !c0fta
+  Restablece a cero la transformacion de linterna de CamType 0.
+
+!camtype1flashlighttransform_auto
+  Alias: !c1fta
+  Restablece a cero la transformacion de linterna de CamType 1.
+
+!camtype2flashlighttransform
+  Alias: !c2ft
+  Comando registrado por compatibilidad. No produce cambios: point_viewcontrol
+  no tiene una linterna local asociada que este sistema pueda transformar.
+
+!camheight_flashlight_reset
+  Alias: !cfr
+  Restablece los ajustes manuales de linterna y recupera AutoBone/bloqueo de
+  pitch segun el estado predeterminado del modulo.
+
+
+8. SISTEMA DE INTERACCION
+-------------------------
+
+!camheight_interaction_fix <0|1>
+  Alias: !cif
+  Controla el modulo de interaccion cuando esta inactivo. Si CamHeight tiene un
+  desplazamiento efectivo distinto de cero, la interaccion se activa
+  automaticamente y no puede desactivarse mientras siga siendo necesaria.
+  Sin argumento muestra el estado del modulo y del selector.
+
+!camheight_interaction_cone <0|1>
+  Alias: !cic
+  Selecciona el metodo de interaccion:
+    1 = selector artificial con cono desplazado a la altura de los ojos;
+    0 = selector nativo del motor (FindUseEntity).
+
+!camheight_interaction_radius <0-150>
+  Alias: !cirad
+  Ajusta el radio de la base del cono en HU. Valor predeterminado: 60 HU.
+  El diametro de la base es el doble del radio.
+
+!camheight_interaction_color <R> <G> <B> <A>
+  Alias: !cico
+  Ajusta el color RGBA del cono de visualizacion. Cada canal debe ser un entero
+  entre 0 y 255. Sin argumentos muestra el color actual.
+
+!camheight_interaction_capture <1|0>
+  Sin alias
+  Arma (1) o desarma/cancela (0) una captura de una sola pulsacion de la tecla
+  de interaccion (+use). La captura requiere que el jugador sea el cliente
+  actualmente conectado al hook de interaccion y que el sistema de auditoria
+  este disponible. El resultado se escribe en:
+  addons/sourcemod/logs/hybrid_camheight_interaction_capture.log
+
+!camheight_interaction_distance <0-4096>
+  Alias: !cid
+  Define el alcance artificial hacia delante del selector, en HU. 0 conserva
+  la distancia nativa que utiliza el juego.
+
+!camheight_interaction_visualize [0|1]
+  Alias: !civ
+  Muestra (1) u oculta (0) la visualizacion del cono. Si se activa, tambien
+  habilita el modulo de interaccion cuando estaba desactivado.
+
+!camheight_interaction_reset
+  Alias: !cir
+  Restablece la geometria y los valores del modulo: interaccion habilitada,
+  selector artificial habilitado, radio predeterminado y distancia nativa.
+  No modifica CamHeight ni la preferencia independiente de visualizacion.
+
+
+9. HIDEFP: VISIBILIDAD Y EFECTOS VISUALES
+-----------------------------------------
+
+Los siguientes comandos controlan elementos visuales de primera persona. Para
+los comandos binarios, 1 significa ocultar/suprimir y 0 significa mostrar/
+restaurar, salvo donde se indique expresamente lo contrario.
+
+CUERPO, BRAZOS Y ARMAS
+
+!hidelocalbody <1|0>
+  Alias: !hlb
+  Oculta o muestra localmente el modelo del superviviente para el anfitrion.
+  Requiere hooks locales de client.dll.
+
+!hideglobalbody <1|0>
+  Alias: !hgb
+  Alias adicionales: !body, !bd
+  Oculta o muestra el modelo del superviviente mediante renderizado selectivo.
+
+!ghost <1|0>
+  Alias: !gh
+  Aplica una ocultacion global mas agresiva del modelo del jugador, armas y
+  equipamiento. 1 oculta y 0 restaura. En clientes remotos, el alcance visual
+  puede ser mas limitado: el modelo puede ocultarse mientras armas, equipo y
+  attachments permanecen visibles.
+
+!hidearms [1|0]
+  Alias: !ha
+  Oculta o muestra los brazos locales del jugador en primera persona.
+  Requiere los hooks locales de renderizado.
+
+!hidewps [1|0]
+  Alias: !hw
+  Oculta o muestra el modelo del arma local en primera persona. Requiere los
+  hooks locales de renderizado.
+
+!hidehudwps [1|0]
+  Alias: !hhw
+  Oculta o muestra solamente el panel visual de seleccion de armas mediante un
+  hook local de client.dll. No oculta la mira ni bloquea la entrada del
+  inventario. Solo anfitrion.
+
+EFECTOS DE PRIMERA PERSONA
+
+!hideflash [1|0]
+  Alias: !hfl
+  Suprime o restaura el candidato de efecto de destello del disparo local.
+  Solo anfitrion.
+
+!hidemuzzlelight [1|0]
+  Alias: !hml
+  Suprime o restaura el candidato de luz del canon asociado al evento de disparo
+  compatible. Solo anfitrion.
+
+!hidemltv [1|0]
+  Alias: !hmf
+  Suprime o restaura la mecha de Molotov en primera persona. Solo anfitrion.
+
+!hidepipefuse [1|0]
+  Alias: !hpf
+  Suprime o restaura la mecha de Pipe Bomb en primera persona. Solo anfitrion.
+
+!hidemeleeswing [1|0]
+  Alias: !hms
+  Suprime o restaura el rastro visual del movimiento de ataque cuerpo a cuerpo.
+  No desactiva el dano ni el registro de impactos. Solo anfitrion.
+
+!hidecasings [1|0]
+  Alias: !hcs
+  Suprime o restaura los eventos de casquillos en el ViewModel local. Solo
+  anfitrion.
+
+TRAZADORES Y MIRAS LASER
+
+!hidefpbullettrail [1|0]
+  Alias: !hbt
+  Oculta o muestra los trazadores de balas de primera persona del propio
+  jugador. Solicita el cambio de la ConVar del cliente correspondiente.
+
+!hidefpbullettrail_target <slot> <1|0>
+  Alias: !hbtt
+  Solo anfitrion. Solicita ocultar o mostrar los trazadores de primera persona
+  de un cliente remoto concreto. El slot debe obtenerse con !hidefp_clients.
+
+!hidelaserpoint [1|0]
+  Alias: !hlp
+  Oculta o muestra la mira laser de primera persona del propio jugador mediante
+  la ConVar de cliente correspondiente.
+
+!hidelaserpoint_target <slot> <1|0>
+  Alias: !hlpt
+  Solo anfitrion. Solicita ocultar o mostrar la mira laser de primera persona
+  de un cliente remoto. El slot debe obtenerse con !hidefp_clients.
+
+!hidefp_clients
+  Sin alias
+  Solo anfitrion. Muestra los slots de clientes conectados, userid, nombre,
+  estado dentro de la partida y si son humanos o bots.
+
+!hidefp_reset
+  Alias: !hfr
+  Restablece a 0 todos los estados de ocultacion de HideFP.
+
+
+10. HUD Y CONTROLES FPA POR JUGADOR
+-----------------------------------
+
+!arms <0|1>
+  Alias: !ar
+  Controla la visibilidad de los brazos del jugador a traves del sistema FPA:
+  1 = visibles; 0 = ocultos. Es distinto de !hidearms, que utiliza el hook local
+  de HideFP.
+
+!hudhp <0|1>
+  Alias: !hhp
+  Muestra (1) u oculta (0) el HUD de salud del jugador.
+
+!hudwps <0|1>
+  Alias: !hwps
+  Controla el HUD de armas por jugador desde el servidor. 1 restaura el HUD de
+  armas, la mira y la seleccion del inventario. ADVERTENCIA: el valor 0 tiene
+  efectos secundarios conocidos: oculta el HUD de armas y la mira, y bloquea la
+  seleccion/cambio de armas y objetos del inventario. Este comportamiento se
+  conserva en esta version.
+
+!shotgunsound <0|1>
+  Alias: !sgs
+  Activa o desactiva la correccion de sonido de escopeta para CamType 1.
+
+!fxbone <0|1>
+  Alias: !fxb
+  Activa o desactiva la correccion FX Bone del origen de disparo en el modo
+  correspondiente. La correccion ajusta el origen real y visual; no cambia los
+  angulos, la dispersion, el retroceso ni la semilla del disparo.
+
+!fxboneoffset <Z>
+  Alias: !fxbo
+  Ajusta el desplazamiento vertical adicional del origen de disparo real y
+  visual. Rango: -16 a +16 HU. Positivo desplaza hacia arriba; negativo, hacia
+  abajo. El offset adicional forma parte de la correccion completa cuando
+  !fxbone 1 esta activo.
+
+
+11. CASQUILLOS, BALISTICA Y CORRECCIONES DE APARICION
+----------------------------------------------------
+
+!camheightcasings [accion]
+  Alias: !hpcasings
+  Controla el subsistema de seguimiento y correccion de casquillos. Acciones:
+
+    !camheightcasings on
+      Activa el seguimiento de casquillos.
+
+    !camheightcasings off
+      Desactiva el seguimiento y desarma las escrituras del setter.
+
+    !camheightcasings mode upproj
+      Selecciona y solicita armar el modo UPPROJ validado. La instalacion depende
+      de que Core y los hooks requeridos hayan superado la validacion.
+
+    !camheightcasings setter on|off
+      Arma o desarma las escrituras UPPROJ sobre actualizaciones CP0 de casquillos
+      identificados exactamente. Para activarlo deben estar listos los hooks
+      VMCreate y CPUpdate.
+
+    !camheightcasings hooks vmcreate|cpupdate|off
+      Instala la etapa de seguimiento VMCreate o CPUpdate, o retira los hooks con
+      off. Normalmente el plugin intenta instalarlos automaticamente. CPStore
+      esta deliberadamente bloqueado y nunca recibe un detour en esta version.
+
+    !camheightcasings forwardcomp on|off
+      Activa o desactiva el componente de compensacion en direccion Forward.
+      Solo actua si el setter esta armado.
+
+    !camheightcasings forwardgain <0.0-1.0>
+      Ajusta la ganancia del componente Forward opcional. Valor predeterminado:
+      0.25. La compensacion vertical UPPROJ es independiente.
+
+  El modo de correccion admitido por esta version es UPPROJ. La compensacion
+  Forward esta desactivada de forma predeterminada. El modulo cubre armas
+  especificas; no es una correccion universal para todas las armas.
+
+!camheight_ballistics_reset
+  Alias: !cbr
+  Restaura el modulo de compensacion balistica a su estado predeterminado.
+
+!camheight_throwables_reset
+  Alias: !ctr
+  Restaura el modulo de correccion de objetos transportables y proyectiles a su
+  estado predeterminado.
+
+!camheight_laser_reset
+  Alias: !clr
+  Limpia el seguimiento transitorio del laser sin cambiar el algoritmo.
+
+!camheight_admin_reset
+  Alias: !car
+  Limpia las solicitudes y el estado transitorio de Admin System.
+
+!camheight_zspawn_reset
+  Alias: !czr
+  Restablece los contadores y solicitudes pendientes de ZSpawn, y vuelve a
+  activar la correccion. Requiere permiso ROOT.
+
+!camheight_molotov_reset
+  Alias: !cmor
+  Limpia el seguimiento transitorio de particulas de Molotov sin retirar los
+  hooks del modulo.
+
+!camheight_melee_reset
+  Alias: !cmer
+  Limpia el seguimiento transitorio de Melee sin retirar los hooks del modulo.
+
+
+12. PERFILES, CARGA Y PERSISTENCIA
+---------------------------------
+
+!load <nombre>
+  Alias: !ld
+  Carga un perfil de configuracion desde:
+    addons/sourcemod/configs/hybrid_camheight/profiles/<nombre>.cfg
+  Si no existe el archivo .cfg, intenta cargar la variante .txt.
+
+  Reglas del nombre:
+  - Solo letras, numeros, guiones y guiones bajos.
+  - No se escriben rutas ni extensiones en el argumento.
+  - Ejemplo: !load cleanview
+
+  Los perfiles pueden contener comandos de CamHeight/FPA aceptados por el
+  validador y, opcionalmente, un bloque KeyValues HybridFirstPersonScenes/events
+  para las politicas de escenas personalizadas.
+
+  El contenido se valida antes de aplicar cambios. Se rechazan comandos
+  desconocidos y llamadas recursivas a !load. El comando es exclusivo del
+  anfitrion de Listen Server. No debe ejecutarse mientras una restauracion de
+  mapa siga pendiente o en curso.
+
+PLANTILLA DE PERFIL
+  El plugin genera una plantilla de referencia en:
+    addons/sourcemod/configs/hybrid_camheight/profiles/hybrid_command_template.cfg
+
+PERSISTENCIA
+  El plugin conserva una instantanea de determinados ajustes entre cambios de
+  mapa durante la vida activa del plugin. No debe interpretarse como persistencia
+  ilimitada entre sesiones completas: al iniciar una nueva vida del plugin se
+  ejecuta un restablecimiento inicial automatico.
+
+
+13. COMANDOS DE RESTABLECIMIENTO
+--------------------------------
+
+Los siguientes comandos restablecen grupos concretos de ajustes. Sus alias son
+cortos para facilitar su uso desde el chat.
+
+!camheight_lifecycle_reset
+  Alias: !clfr
+  Limpia suspensiones/transiciones del modulo Lifecycle y restablece la regla
+  camheightscene a 1.
+
+!camheight_reset
+  Alias: !chr
+  Restablece el desplazamiento principal de CamHeight a 0 HU.
+
+!camheightscene_reset
+  Alias: !csr
+  Restablece la regla de suspension de escenas a su valor predeterminado (1).
+
+!camheight_viewmodel_reset
+  Alias: !cvr
+  Limpia los angulos y desplazamientos manuales del ViewModel.
+
+!camheightcasings_reset
+  Alias: !ccr
+  Restablece los valores del modulo de correccion de casquillos.
+
+!hidefp_reset
+  Alias: !hfr
+  Restablece a 0 todos los estados de ocultacion de HideFP.
+
+!fpa_reset
+  Alias: !fpar
+  Restablece camtype, hueso, escenas manuales y ajustes visuales FPA a valores
+  neutrales.
+
+!fpa_scenes_reset
+  Alias: !fsr
+  Restaura los 31 modos de escena personalizados a los valores del perfil.
+
+!camheight_flashlight_reset
+  Alias: !cfr
+  Restablece los ajustes manuales de linterna y recupera AutoBone/bloqueo de
+  pitch.
+
+!camheight_ballistics_reset
+  Alias: !cbr
+  Restaura el estado predeterminado de la correccion balistica.
+
+!camheight_throwables_reset
+  Alias: !ctr
+  Restaura el estado predeterminado de la correccion de objetos/proyectiles.
+
+!camheight_laser_reset
+  Alias: !clr
+  Limpia el seguimiento transitorio del laser sin alterar su algoritmo.
+
+!camheight_admin_reset
+  Alias: !car
+  Limpia las solicitudes y el estado transitorio de Admin System.
+
+!camheight_molotov_reset
+  Alias: !cmor
+  Limpia el seguimiento transitorio de Molotov sin retirar sus hooks.
+
+!camheight_melee_reset
+  Alias: !cmer
+  Limpia el seguimiento transitorio de Melee sin retirar sus hooks.
+
+!camheight_reset_all
+  Alias: !cra
+  Alias adicionales: !resetall, !rsa
+  Ejecuta un restablecimiento global de los ajustes del plugin a sus valores
+  neutrales documentados, conservando los hooks que ya fueron validados.
+
+  La secuencia global deja, entre otros, CamHeight/offsets manuales/escenas en
+  estado neutral y la camara nativa; mantiene Ballistics, Throwables, Admin y
+  ZSpawn activos; mantiene la balistica FPA Bone y el audio de escopeta activos
+  (FXBone trim=4.5); deja UPPROJ en modo upproj con Forward OFF; y restablece
+  ViewModel/HideFP. El radio base de Interaction vuelve a 60 HU.
+
+
+14. AYUDA, INTEGRIDAD Y DIAGNOSTICOS
+------------------------------------
+
+!hybrid_help
+  Alias: !hh
+  Ejecuta una comprobacion silenciosa de integridad y muestra los estados WARN
+  o FAIL que requieran atencion. A los clientes remotos les informa sus limites
+  de capacidad frente al anfitrion.
+
+!hybrid_help_commands
+  Alias: !hhc
+  Muestra en el juego el catalogo de comandos y notas de uso del plugin.
+
+!camheight_integrity
+  Alias: !hci
+  Genera un informe de integridad de los subsistemas CamHeight, First Person
+  Camera, ClientDLL y modulos asociados. Es un diagnostico de solo lectura; no
+  ejecuta pruebas de disparo ni modifica ajustes.
+
+!hybrid_camera_diagnostics <0|1>
+  Alias: !hdiag
+  Activa o desactiva los diagnosticos automaticos detallados. 0 = silencioso;
+  1 = detallado. Sin argumento muestra el estado actual. Tambien controla la
+  ConVar hybrid_camera_diagnostics.
+
+!hybrid_clientdll_status
+  Sin alias
+  Muestra la identidad PE del client.dll local, los datos del perfil esperado y
+  el resultado de la validacion SHA-256. Sirve para identificar si el cliente
+  local coincide con el build admitido.
+
+!hidefp_clients
+  Sin alias
+  Tambien aparece en la seccion HideFP. Lista slots de clientes para usar con
+  los comandos *_target.
+
+
+15. CONVARS CONFIGURABLES
+-------------------------
+
+Las ConVars se pueden consultar o establecer desde la consola del servidor o
+mediante archivos de configuracion de SourceMod. Los valores predeterminados
+indicados son los declarados por el codigo fuente; una configuracion existente
+puede cambiar el valor efectivo.
+
+DIAGNOSTICOS
+
+hybrid_camera_diagnostics = 0
+  0 = diagnosticos automaticos silenciosos; 1 = salida detallada en consola y
+  registros de SourceMod. Tambien puede cambiarse con !hybrid_camera_diagnostics
+  0|1 o !hdiag 0|1.
+
+ADMIN SYSTEM
+
+sm_camheight_adminspawn_fix = 1
+  Activa (1) o desactiva (0) la alineacion del apuntado de Admin System para
+  prop_dynamic_override cuando !camheight esta activo. Rango: 0-1.
+
+sm_camheight_adminmenu_use_fix = 1
+  Activa (1) o desactiva (0) la alineacion de AdminSystem.UseCmd (use,<survivor>)
+  con la entidad observada desde EyePosition + CamHeight. Rango: 0-1.
+
+sm_camheight_adminmenu_warp_fix = 1
+  Activa (1) o desactiva (0) la alineacion de WarpHere de Admin System con el
+  trazado desplazado por !camheight. La teletransportacion de jugadores y del
+  saferoom no se modifica. Rango: 0-1.
+
+sm_camheight_adminmenu_spawn_fix = 1
+  Activa (1) o desactiva (0) la alineacion de familias de aparicion VScript
+  deterministas de Admin System. Rango: 0-1.
+
+BALISTICA
+
+sm_camheight_ballistics_fix = 1
+  Activa (1) o desactiva (0) los hooks de alineacion del origen balistico.
+  Rango: 0-1.
+
+CASQUILLOS
+
+sm_camheight_casings_fix = 1
+  Activa (1) o desactiva (0) la correccion aislada de casquillos de rifles.
+  Rango: 0-1.
+
+sm_camheight_casings_excess_ratio = 0.8040
+  Proporcion empirica de desplazamiento excedente que se resta del componente Z
+  de CP0. Rango: 0.60-1.00.
+
+sm_camheight_casings_correction_mode = "upproj"
+  Modo de correccion de casquillos. El codigo contempla hybrid, worldz, viewup y
+  upproj, pero esta compilacion fuerza UPPROJ durante la inicializacion y la
+  ruta de setter esta calibrada exclusivamente para UPPROJ. No se recomienda
+  cambiarlo a otro modo.
+
+sm_camheight_casings_hybrid_max_horizontal = 96.0
+  Limite de compensacion horizontal CP0 en HU para el modo hybrid. Rango:
+  0-512. No interviene en la ruta UPPROJ predeterminada.
+
+sm_camheight_casings_track_timeout = 90.0
+  Tiempo en segundos durante el que se conserva la asociacion validada de una
+  fila CP0 de casquillo desde su ultima actualizacion. Rango: 5-300.
+
+sm_camheight_casings_setter_write = 0
+  Control interno de escritura del setter UPPROJ. Se mantiene desarmado hasta
+  que VMCreate y CPUpdate hayan superado sus comprobaciones; el plugin puede
+  armarlo automaticamente. No se recomienda modificarlo directamente.
+
+sm_camheight_casings_setter_forward_comp = 0
+  Activa (1) o desactiva (0) el componente opcional de compensacion Forward.
+  Valor predeterminado: desactivado. Rango: 0-1.
+
+sm_camheight_casings_setter_forward_gain = 0.25
+  Ganancia del componente Forward opcional. Rango: 0.0-1.0. Solo tiene efecto
+  cuando forwardcomp esta activado y el setter esta armado.
+
+OBJETOS ARROJADIZOS
+
+sm_camheight_throwables_fix = 1
+  Activa (1) o desactiva (0) las correcciones independientes de objetos
+  transportables y proyectiles compatibles. Rango: 0-1.
+
+ZSPAWN
+
+sm_camheight_zspawn_fix = 1
+  Activa (1) o desactiva (0) la alineacion de las apariciones z_spawn compatibles
+  con el trazado de apuntado desplazado por CamHeight. Rango: 0-1.
+
+
+16. CONVARS INTERNAS Y DE ESTADO
+--------------------------------
+
+Estas ConVars tambien son creadas por el plugin, pero sirven para coordinar
+modulos o publicar estados internos. No son controles normales de usuario y no
+se recomienda modificarlas manualmente.
+
+hybrid_camheight_lifecycle_suspend = 0
+  Puerta temporal de suspension de CamHeight, administrada por el puente
+  Lifecycle. Rango: 0-1.
+
+hybrid_camheight_api_version = 100
+  Version de la API de CamHeight publicada por Core. Solo lectura por convencion.
+
+hybrid_camheight_enabled = 0
+  Estado configurado de CamHeight publicado por Core. 0 = desactivado; 1 =
+  activado.
+
+hybrid_camheight_effective = 0
+  Indica si CamHeight es efectivo para el modo seleccionado. Solo es 1 cuando
+  esta configurado y CamType 0 esta seleccionado; la suspension Lifecycle se
+  representa por separado.
+
+hybrid_camheight_target = 0
+  Indice del cliente objetivo publicado por Core.
+
+hybrid_camheight_delta = 0.0
+  Desplazamiento vertical configurado de CamHeight, expresado en HU.
+
+sm_camheight_adminspawn_authprobe = 0
+  Handshake interno de privilegios para Admin System. El propio codigo indica
+  expresamente que no debe establecerse manualmente.
+
+hybrid_camheight_scene_policy_<client> = -1
+  Se crea una ConVar por slot de cliente. Valores:
+    -1 = politica automatica;
+     0 = vista nativa / sin pausa de escena;
+     1 = camara del plugin / pausa.
+  La administra el modulo de escenas; no es un ajuste global de usuario.
+
+
+17. CONSIDERACIONES DE COMPATIBILIDAD Y USO
+-------------------------------------------
+
+- !camheight solo funciona con CamType 0. CamType 1 y 2 tienen sus propios
+  controles de transformacion.
+- CamType 1, los controles locales de client.dll y varios comandos de HideFP
+  requieren el anfitrion de Listen Server.
+- CamType 2 utiliza point_viewcontrol y actualmente no muestra el HUD de armas
+  ni la mira (crosshair).
+- !hudwps 0 tambien oculta el HUD de armas y la mira, y ademas bloquea la
+  seleccion/cambio de armas u objetos del inventario. Usa !hudwps 1 para
+  restaurarlos. No confundas este control con !hidehudwps, que solo oculta el
+  panel visual y no afecta la mira ni la entrada del inventario.
+- Las correcciones de balistica, casquillos, proyectiles, Admin System y ZSpawn
+  cubren rutas especificas; no son universales para todas las armas, entidades
+  o scripts.
+- Los comandos de huesos dependen del modelo y de los datos de esqueleto. Puede
+  ser necesario seleccionar o calibrar un hueso manualmente.
+- El funcionamiento de hooks de client.dll depende de que el perfil PE y la
+  huella SHA-256 de client.dll sean compatibles con la version esperada.
+- La carga del plugin no garantiza por si sola que todos los subsistemas hayan
+  superado sus comprobaciones. Usa !hci, !hybrid_help o
+  !hybrid_clientdll_status para revisar el estado.
+
+NOTA DE REVISION DEL CODIGO FUENTE
+----------------------------------
+En el texto de uso del propio comando !camheightcasings aparece la palabra
+"status" entre las acciones sugeridas, pero la implementacion del comando en
+esta version no tiene una rama funcional para procesar esa accion. Por eso no
+se documenta !camheightcasings status como una funcion disponible. Para revisar
+el estado general de los modulos, utiliza !hci.
+
+FIN DEL DOCUMENTO
+================================================================================
